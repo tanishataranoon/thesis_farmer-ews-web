@@ -1,0 +1,6 @@
+crop,stages,tmax_c,effect_en,effect_bn,source
+boro,heading;flowering,35,Heat at heading and flowering can leave rice grains empty (chita).,শীষ ও ফুল আসার সময় অতিরিক্ত গরমে ধানে চিটা হতে পারে।,YOSHIDA1981
+aus,heading;flowering,35,Heat at heading and flowering can leave rice grains empty (chita).,শীষ ও ফুল আসার সময় অতিরিক্ত গরমে ধানে চিটা হতে পারে।,YOSHIDA1981
+aman,heading;flowering,35,Heat at heading and flowering can leave rice grains empty (chita).,শীষ ও ফুল আসার সময় অতিরিক্ত গরমে ধানে চিটা হতে পারে।,YOSHIDA1981
+wheat,flowering;grain_filling,30,Temperatures of 30-35 °C harm wheat flowering and grain filling (small or shrivelled grain).,৩০-৩৫°সে তাপমাত্রা গমের ফুল ও দানা গঠনের ক্ষতি করে (দানা ছোট বা চুপসে যায়)।,INFO_WHEAT
+potato,tuber_initiation;tuber_bulking,29,Tuber formation slows in heat and stops at about 29 °C.,গরমে আলু গঠন কমে যায় এবং প্রায় ২৯°সে-এ বন্ধ হয়ে যায়।,INFO_POTATO

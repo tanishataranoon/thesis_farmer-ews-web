@@ -1,0 +1,4 @@
+data:
+  results_root: outputs/web
+evaluation:
+  mode: single_split

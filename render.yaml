@@ -1,0 +1,13 @@
+# Render blueprint (optional: you can also fill the same fields in the Render dashboard)
+services:
+  - type: web
+    name: farmer-ews
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app/server.py --online
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false          # Render asks you for the value; it is never stored in this repository
+      - key: PYTHON_VERSION
+        value: "3.13.1"      # change to your own version (python --version)

@@ -1,0 +1,9 @@
+key,citation,checked
+BAMIS_CAL,"BAMIS crop-weather calendars (Bangladesh Agro-Meteorological Information System, https://www.bamis.gov.bd/en/calendar)",from project files
+INFO_RICE,"BAMIS crop weather information - Rice (crops_info.pdf): rice is highly sensitive to water deficiency at heading and flowering; standing water from end of tillering to grain ripening is useful; tolerates 19-40 °C",from project files
+INFO_WHEAT,"BAMIS crop weather information - Wheat (crops_info.pdf): 30-35 °C detrimental; highly sensitive to moisture stress from shooting to advanced heading; high soil moisture needed for germination; dry sunny days good at ripening",from project files
+INFO_POTATO,"BAMIS crop weather information - Potato (crops_info.pdf): tuber formation decreases above 25 °C and stops at 29 °C; optimum soil moisture 65-80% of field capacity; alternating dry and wet spells harmful",from project files
+BAMIS_MANGO,"BAMIS crop-weather calendar - Mango, Rangpur region (weather warnings and disease table)",from project files
+RAHMAN2020,"Rahman M S et al. (2020) Enhancing rice productivity in the unfavourable ecosystems of Bangladesh. Bangladesh Rice Journal 24(2): 83-102 (drought-resilient varieties BRRI dhan56, 57, 66, 71, 83)",from project files
+YOSHIDA1981,"Yoshida S (1981) Fundamentals of Rice Crop Science. IRRI, Los Banos (spikelet sterility when temperature at flowering exceeds about 35 °C)",literature - please verify
+GENERAL,"General good practice for heat and dry spells (same wording as the EWS bulletin); not from a crop-specific source",needs expert check

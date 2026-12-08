@@ -1,0 +1,6 @@
+secrets/
+*.key
+gemini_key.txt
+__pycache__/
+*.pyc
+outputs/web/advisory/

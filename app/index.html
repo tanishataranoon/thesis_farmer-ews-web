@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Farm Early Warning</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f8f4;--card:#ffffff;--ink:#1d2b22;--muted:#5d6b62;--line:#e1e6dc;--accent:#2e7d4f;--soft:#eef4ec;
+  --l0:#2f9e5b;--l1:#e3b21b;--l2:#ec7a1c;--l3:#d23a2a;--dry:#9aa59d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Bengali","Source Sans 3",system-ui,sans-serif}
+.top{background:var(--accent);color:#fff;padding:14px 20px}
+.top h1{margin:0;font-size:20px} .top span{opacity:.85;font-size:14px}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.controls{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+@media (max-width:700px){.controls{grid-template-columns:1fr 1fr}.controls .lang{grid-column:1/3}}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px;font-weight:600}
+select,input[type=date]{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px}
+button.main{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+button:disabled{opacity:.5;cursor:not-allowed}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:10px 16px}
+.seg button.on{background:var(--accent);color:#fff}
+.daterow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.daterow input{width:auto}
+.note{font-size:14px;color:var(--muted)}
+.when{font-size:15px;margin:0 0 12px}
+.when b{font-size:18px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:700px){.tiles{grid-template-columns:1fr}}
+.tile{border-radius:14px;padding:14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 9%,#fff)}
+.tile .ic{font-size:26px} .tile .k{font-size:15px;color:var(--muted);font-weight:600}
+.tile .lv{font-size:24px;font-weight:700;color:var(--c);line-height:1.2;margin:2px 0}
+.tile .d{font-size:14px;color:var(--muted)}
+.crop{margin:14px 0 4px;font-size:17px}
+.cropheat{margin:6px 0 0;padding:10px 12px;border-radius:10px;background:#fff4e8;border:1px solid #f6d3ad;font-size:15px}
+h2{font-size:18px;margin:16px 0 8px}
+ul.todo{margin:0;padding-left:22px;font-size:17px} ul.todo li{margin:6px 0}
+.bul{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:14px;font-size:16px;margin-top:10px}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:13px;font-weight:700;color:#fff;margin-left:8px}
+.hedge{font-size:13px;color:var(--muted);margin-top:10px}
+details.more{margin-top:4px} details.more>summary{cursor:pointer;font-weight:700;font-size:16px;color:var(--accent);padding:6px 0}
+.sec{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.sec h3{font-size:15px;margin:0 0 6px}
+pre{white-space:pre-wrap;word-break:break-word;background:#f4f6f1;border:1px solid var(--line);border-radius:10px;padding:10px;margin:0;font-size:13.5px;max-height:380px;overflow:auto}
+pre.mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.tl{position:relative;height:56px;margin:6px 0 20px}
+.tl .b{position:absolute;top:12px;height:28px;left:0;right:0;background:#eef1ea;border-radius:6px}
+.tl .s{position:absolute;top:12px;height:28px;border-radius:6px;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+.tl .now{position:absolute;top:0;bottom:-2px;width:2px;background:var(--ink)} .tl .now i{position:absolute;left:4px;top:-3px;font-size:11px;font-style:normal;font-weight:700;white-space:nowrap}
+.tl .m{position:absolute;bottom:-18px;font-size:10.5px;color:var(--muted)}
+.strip{display:grid;grid-template-columns:110px repeat(30,1fr);gap:2px;align-items:center;font-size:12.5px}
+.strip .c{height:15px;border-radius:2px}
+.ck{list-style:none;padding:0;margin:4px 0} .ok{color:var(--l0);font-weight:700} .bad{color:var(--l3);font-weight:700}
+.src{font-size:11px;background:#eef1ea;border-radius:20px;padding:1px 8px;color:var(--muted);margin-left:6px}
+.err{color:var(--l3)}
+ul.todo{list-style:none;padding:0} ul.todo li{display:flex;gap:12px;align-items:center;margin:8px 0}
+.ico{flex:0 0 52px;width:52px;height:52px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center}
+.ico svg{width:44px;height:44px}
+.bndate{font-size:15px;font-weight:600}
+.chat h2{margin-top:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chips button{border-radius:20px;background:var(--soft);border-color:#d4e3d0;font-size:14px;padding:6px 12px}
+.log{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto;padding:4px 2px}
+.bub{max-width:82%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;font-size:15.5px}
+.bub.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.bub.ai{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
+.bub img{max-width:220px;border-radius:10px;display:block}
+.bub .tag{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.chatin{display:flex;gap:8px;margin-top:10px;align-items:center}
+.chatin input[type=text]{flex:1;padding:11px;border:1px solid var(--line);border-radius:22px;font:inherit;font-size:16px}
+.whenrow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.listen{flex:0 0 auto;font-size:17px;font-weight:700;background:#fff4e8;border:2px solid #f0a050;color:#8a4b0f;border-radius:24px;padding:8px 16px}
+.listen.busy{opacity:.6}
+details.seemore>summary{list-style:none;cursor:pointer;text-align:center;font-weight:700;font-size:18px;color:var(--accent);
+  background:#fff;border:2px solid var(--accent);border-radius:12px;padding:12px;margin:0 0 14px}
+details.seemore>summary::-webkit-details-marker{display:none}
+details.seemore[open]>summary{background:var(--soft)}
+.tile .pic{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;margin-bottom:8px;display:block}
+@media (max-width:700px){.tile{display:grid;grid-template-columns:92px 1fr;column-gap:12px;align-items:center}
+  .tile .pic{grid-row:1/span 4;aspect-ratio:1;margin:0} .tile .ic{grid-row:1/span 4}}
+.crop{display:flex;align-items:center;gap:12px}
+.crop img{width:64px;height:64px;object-fit:cover;border-radius:12px}
+ul.todo li.card2{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;gap:14px}
+.photo{flex:0 0 110px;width:110px;height:110px;object-fit:cover;border-radius:12px}
+@media (max-width:600px){.photo{flex-basis:84px;width:84px;height:84px}}
+.txt b{display:block;font-size:18px;margin-bottom:2px} .txt span{font-size:14.5px;color:var(--muted)}
+.cam{cursor:pointer;font-size:22px;border:1px solid var(--line);border-radius:50%;width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:#fff}
+</style>
+</head>
+<body>
+<div class="top"><h1 id="appname">কৃষি আগাম সতর্কবার্তা</h1><span id="appsub">খরা ও তাপপ্রবাহ · আগামী ৭ দিন · উত্তরবঙ্গের ১৬ জেলা</span><div id="demonote" style="display:none;font-size:13px;opacity:.92;margin-top:4px"></div></div>
+<div class="wrap">
+  <div class="card">
+    <div class="controls">
+      <div><label id="l_d">জেলা</label><select id="district"></select></div>
+      <div><label id="l_c">ফসল</label><select id="crop"></select></div>
+      <div class="lang"><label>&nbsp;</label><div class="seg" id="lang"><button data-v="bn">বাংলা</button><button data-v="en">English</button></div></div>
+    </div>
+    <div class="daterow">
+      <button id="latest" class="main">সর্বশেষ পূর্বাভাস</button>
+      <button id="prev">◀</button><input type="date" id="date"><button id="next">▶</button>
+      <span class="bndate" id="bndate"></span> <span class="note" id="kind"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="whenrow"><p class="when" id="when"></p><button class="listen" id="listen">🔊 শুনুন</button></div>
+    <audio id="player"></audio><p class="note" id="listennote"></p>
+    <div class="tiles" id="tiles"></div>
+    <div class="crop" id="cropline"></div>
+    <div id="cropheat"></div>
+    <h2 id="h_todo">করণীয়</h2>
+    <ul class="todo" id="todo"></ul>
+    <div id="tipsbox"><h2 id="h_tips">🌱 এই সপ্তাহের চাষের কাজ</h2><ul class="todo" id="tips"></ul></div>
+    <p class="hedge" id="hedge"></p>
+  </div>
+
+  <details class="seemore" id="seemore">
+    <summary id="s_seemore">আরও দেখুন ▾</summary>
+    <div class="card">
+      <h2 id="h_msg">📩 আজকের বার্তা</h2>
+      <div class="bul" id="msg"></div>
+      <div class="note" id="msgnote"></div>
+    </div>
+    <div class="card chat">
+      <h2 id="h_chat">💬 প্রশ্ন করুন</h2>
+      <div class="chips" id="chips"></div>
+      <div class="log" id="log"></div>
+      <div class="chatin">
+        <label class="cam" title="photo">📷<input type="file" id="photo" accept="image/*" capture="environment" hidden></label>
+        <input type="text" id="q"><button class="main" id="send">পাঠান</button>
+      </div>
+      <p class="note" id="chatnote"></p>
+    </div>
+    <div class="card">
+      <details class="more" id="more">
+        <summary id="s_more">বিস্তারিত (শিক্ষক / যাচাইয়ের জন্য)</summary>
+        <div class="sec"><h3 id="h_why">কেন এই পূর্বাভাস</h3><div id="why"></div></div>
+        <div class="sec"><h3 id="h_stage">ফসলের পর্যায় (BAMIS ক্যালেন্ডার)</h3><div class="tl" id="tl"></div><div class="note" id="calnote"></div></div>
+        <div class="sec"><h3 id="h_strip">গত ৩০ দিনের সতর্কবার্তা</h3><div class="strip" id="strip"></div></div>
+        <div class="sec"><h3 id="h_obs">আসলে কী হয়েছিল</h3><div id="obs"></div></div>
+      </details>
+    </div>
+  </details>
+  <p class="note" id="foot"></p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const LV={en:["Normal","Watch","Warning","Severe"],bn:["স্বাভাবিক","নজর রাখুন","সতর্কবার্তা","চরম সতর্কতা"]};
+const COL=["var(--l0)","var(--l1)","var(--l2)","var(--l3)"];
+const STAGE_COL=["#7fa36f","#5f8f73","#3f7f5f","#c39432","#d0702e","#b0583a","#8a6d4a","#6e7f8f","#4d6f8f"];
+const MW=[1,5,9,14,18,22,27,31,36,40,44,49],MN="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+const bnD=s=>String(s).replace(/[0-9]/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+const T={bn:{app:"কৃষি আগাম সতর্কবার্তা",sub:"খরা ও তাপপ্রবাহ · আগামী ৭ দিন · উত্তরবঙ্গের ১৬ জেলা",d:"জেলা",c:"ফসল",latest:"সর্বশেষ পূর্বাভাস",
+  dr:"খরা",ht:"তাপপ্রবাহ",cp:"খরা + গরম একসাথে",dry:"শুষ্ক মৌসুম",chance:"সম্ভাবনা",hot:"সর্বোচ্চ",todo:"করণীয়",none:"স্বাভাবিক পরিচর্যা চালিয়ে যান।",
+  notin:"এই সপ্তাহে মাঠে নেই (BAMIS ক্যালেন্ডার)",msg:"📩 আজকের বার্তা",todo_gen:"সাধারণ পরামর্শ (মাঠে অন্য ফসল থাকলে)",wait:"বার্তা তৈরি হচ্ছে…",more:"বিস্তারিত (শিক্ষক / যাচাইয়ের জন্য)",
+  why:"কেন এই পূর্বাভাস",stage:"ফসলের পর্যায় (BAMIS ক্যালেন্ডার)",strip:"গত ৩০ দিনের সতর্কবার্তা",obs:"আসলে কী হয়েছিল",tpl:"নির্দিষ্ট টেমপ্লেট বুলেটিন",
+  fc:"পূর্বাভাস",data:"আবহাওয়ার তথ্য আছে",live:"চলমান পূর্বাভাস",past:"পুরোনো পূর্বাভাস (পুনরায় দেখা)",checked:"✓ তথ্যের সাথে মিলিয়ে যাচাই করা",fallback:"টেমপ্লেট (যাচাইয়ে বাদ)",mm:"মিমি",tips:"🌱 এই সপ্তাহের চাষের কাজ",seemore:"আরও দেখুন ▾",both:"খরা ও গরম দুটোই",onlyheat:"শুধু গরম, খরা নেই",onlydry:"শুধু খরা, গরম নেই",listen:"🔊 শুনুন",making:"⏳ তৈরি হচ্ছে…",stop:"⏹ থামান",chat:"💬 প্রশ্ন করুন",send:"পাঠান",
+  ph:"এখানে প্রশ্ন লিখুন…",typing:"লিখছে…",nokey:"এই কম্পিউটারে Gemini কী নেই, তাই প্রশ্নের উত্তর দেওয়া যাচ্ছে না।",
+  demo:"গবেষণা ডেমো (ইউনিভার্সিটি অব এশিয়া প্যাসিফিক, থিসিস)। এটি সরকারি সতর্কবার্তা নয় — BMD ও কৃষি অফিসের পরামর্শ মেনে চলুন।",
+  chatnote_np:"উত্তর শুধু এই সপ্তাহের পূর্বাভাস ও পরামর্শ থেকে দেওয়া হয়।",
+  why_:{no_key:"Gemini কী নেই",slow:"Gemini সময়মতো উত্তর দেয়নি",unavailable:"Gemini পাওয়া যায়নি",check:"যাচাইয়ে বাদ পড়েছে",limit:"অনলাইন ডেমোর সীমা"},
+  tooslow:"উত্তর আসতে অনেক দেরি হচ্ছে। একটু পরে আবার চেষ্টা করুন।",tplnote:"নিয়মভিত্তিক বার্তা দেখানো হলো",
+  chatnote:"উত্তর শুধু এই সপ্তাহের পূর্বাভাস ও পরামর্শ থেকে দেওয়া হয়। 📷 ছবি দিলে কম্পিউটার অনুমান করবে — এটি নিশ্চিত রোগ নির্ণয় নয়।",
+  safe:"নিরাপদ উত্তর দেখানো হলো",photoq:"এই ছবিতে কী সমস্যা হতে পারে?",
+  chips:["এই সপ্তাহে কি সেচ দেব?","এই সপ্তাহে কি বেশি গরম পড়বে?","আমার ফসল এখন কোন পর্যায়ে?","এখন কী কী কাজ করব?"]},
+ en:{app:"Farm Early Warning",sub:"Drought and heatwave · next 7 days · 16 districts of NW Bangladesh",d:"District",c:"Crop",latest:"Latest forecast",
+  dr:"Drought",ht:"Heatwave",cp:"Drought + heat together",dry:"Dry season",chance:"chance",hot:"hottest",todo:"What to do",none:"Continue normal care.",
+  notin:"Not in the field this week (BAMIS calendar)",msg:"📩 Today's message",todo_gen:"General advice (if other crops are in the field)",wait:"preparing the message…",more:"Details (for teachers / checking)",
+  why:"Why this forecast",stage:"Crop stage (BAMIS calendar)",strip:"Warnings in the last 30 days",obs:"What really happened",tpl:"Fixed template bulletin",
+  fc:"Forecast for",data:"weather data up to",live:"Live forecast",past:"Past forecast (replay)",checked:"✓ checked against the forecast facts",fallback:"template (failed check)",mm:"mm",tips:"🌱 Farm work this week",seemore:"See more ▾",both:"both drought and heat",onlyheat:"only heat, no drought",onlydry:"only drought, no heat",listen:"🔊 Listen",making:"⏳ preparing…",stop:"⏹ Stop",chat:"💬 Ask a question",send:"Send",
+  ph:"Type your question…",typing:"typing…",nokey:"No Gemini key on this PC, so questions cannot be answered.",
+  demo:"Research demo (University of Asia Pacific thesis). Not an official warning — follow BMD and your agriculture office.",
+  chatnote_np:"Answers come only from this week's forecast and advice.",
+  why_:{no_key:"no Gemini key",slow:"Gemini too slow",unavailable:"Gemini unavailable",check:"rejected by the check",limit:"online demo limit"},
+  tooslow:"The answer is taking too long. Please try again a little later.",tplnote:"rule-based message shown",
+  chatnote:"Answers come only from this week's forecast and advice. 📷 With a photo the computer makes a guess — it is not a diagnosis.",
+  safe:"safe answer shown",photoq:"What could be wrong in this photo?",
+  chips:["Should I irrigate this week?","Will it be very hot this week?","What stage is my crop in?","What should I do now?"]}};
+const BN_MONTH=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+const EN_MONTH="January February March April May June July August September October November December".split(" ");
+function niceDate(iso){const [y,m,d]=iso.split("-").map(Number);return lang==="bn"?`${bnD(d)} ${BN_MONTH[m-1]} ${bnD(y)}`:`${d} ${EN_MONTH[m-1]} ${y}`}
+const SV=b=>`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${b}</svg>`;
+const ICONS={
+ water_can:SV('<path d="M14 26h22l-3 22H17z" fill="#4d8fcf"/><path d="M36 30l14-10 3 3-15 12z" fill="#3b78b5"/><path d="M20 26c0-6 10-6 10 0" fill="none" stroke="#3b78b5" stroke-width="3"/><circle cx="54" cy="30" r="2" fill="#5fb0f0"/><circle cx="56" cy="37" r="2" fill="#5fb0f0"/><circle cx="52" cy="42" r="2" fill="#5fb0f0"/><path d="M50 58v-8m0 0c-4 0-6-3-6-6 4 0 6 2 6 6zm0 0c4 0 6-3 6-6-4 0-6 2-6 6z" fill="#3f9b52" stroke="#3f9b52" stroke-width="2"/><rect x="40" y="57" width="20" height="3" rx="1.5" fill="#8b6a43"/>'),
+ field_water:SV('<path d="M4 46c6-3 10 3 16 0s10 3 16 0 10 3 16 0 6 3 8 1v13H4z" fill="#6fb3e6"/><path d="M4 52c6-3 10 3 16 0s10 3 16 0 10 3 16 0 6 3 8 1" fill="none" stroke="#4d8fcf" stroke-width="2"/><g stroke="#3f9b52" stroke-width="3" fill="none" stroke-linecap="round"><path d="M16 48V22M16 30l-7-9M16 30l7-10"/><path d="M32 48V16M32 26l-8-10M32 26l8-10"/><path d="M48 48V22M48 30l-7-9M48 30l7-10"/></g>'),
+ mulch:SV('<path d="M4 52c10-16 46-16 56 0v8H4z" fill="#9b6b3d"/><g stroke="#e3be5c" stroke-width="3" stroke-linecap="round"><path d="M10 50l9-4M20 46l9 3M30 44l9 3M40 46l9-3M48 50l8-3M14 54l10-2M34 52l10 2"/></g><path d="M32 42V22m0 8c-7 0-9-6-9-9 6 0 9 4 9 9zm0-4c6 0 9-5 9-8-6 0-9 3-9 8z" fill="#3f9b52" stroke="#3f9b52" stroke-width="2"/>'),
+ noon:SV('<circle cx="24" cy="24" r="11" fill="#f2a62b"/><g stroke="#f2a62b" stroke-width="3" stroke-linecap="round"><path d="M24 5v5M24 38v5M5 24h5M38 24h5M10 10l4 4M34 34l4 4M10 38l4-4M34 14l4-4"/></g><circle cx="45" cy="45" r="14" fill="#fff" stroke="#c0392b" stroke-width="3"/><path d="M45 36v9l6 4" stroke="#1d2b22" stroke-width="3" fill="none" stroke-linecap="round"/>'),
+ harvest:SV('<g stroke="#c9952e" stroke-width="3" stroke-linecap="round"><path d="M30 58l2-34M30 58l-8-30M30 58l12-30"/></g><g fill="#e8b84a"><ellipse cx="32" cy="16" rx="4" ry="9"/><ellipse cx="21" cy="21" rx="4" ry="9" transform="rotate(-18 21 21)"/><ellipse cx="43" cy="21" rx="4" ry="9" transform="rotate(18 43 21)"/></g><path d="M44 58c12-2 16-14 10-22" fill="none" stroke="#7d8a92" stroke-width="4" stroke-linecap="round"/><rect x="38" y="54" width="10" height="5" rx="2" fill="#8b6a43"/>'),
+ seed:SV('<rect x="4" y="50" width="56" height="10" rx="2" fill="#9b6b3d"/><path d="M14 10h22l4 16H10z" fill="#d9b779"/><path d="M14 10l3-4h16l3 4" fill="#c49a5a"/><g fill="#7a5a2e"><ellipse cx="26" cy="34" rx="2" ry="3"/><ellipse cx="30" cy="41" rx="2" ry="3"/><ellipse cx="24" cy="45" rx="2" ry="3"/></g><path d="M48 50v-8m0 0c-4 0-6-3-6-6 4 0 6 2 6 6zm0 0c4 0 6-3 6-6-4 0-6 2-6 6z" fill="#3f9b52" stroke="#3f9b52" stroke-width="2"/>'),
+ weed:SV('<rect x="4" y="52" width="56" height="8" rx="2" fill="#9b6b3d"/><path d="M20 52V22m0 10c-8 0-10-7-10-10 7 0 10 5 10 10zm0-4c7 0 10-6 10-9-7 0-10 4-10 9z" fill="#3f9b52" stroke="#3f9b52" stroke-width="2"/><g stroke="#8aa04a" stroke-width="3" stroke-linecap="round"><path d="M44 52l-4-10M44 52l2-12M44 52l6-9"/></g><path d="M36 34l16 16M52 34L36 50" stroke="#d23a2a" stroke-width="4" stroke-linecap="round"/>'),
+ pest:SV('<path d="M8 50C8 26 26 10 50 10c0 24-16 40-42 40z" fill="#5fae64"/><path d="M8 50L44 16" stroke="#3a7d40" stroke-width="2"/><circle cx="40" cy="38" r="12" fill="rgba(255,255,255,.55)" stroke="#2c3e50" stroke-width="4"/><path d="M49 47l9 9" stroke="#2c3e50" stroke-width="5" stroke-linecap="round"/><circle cx="38" cy="37" r="3" fill="#7a3b1f"/>'),
+ earth_up:SV('<path d="M6 58c4-20 48-20 52 0z" fill="#9b6b3d"/><ellipse cx="25" cy="50" rx="7" ry="5" fill="#d8b56a" stroke="#a9853f" stroke-width="2"/><ellipse cx="40" cy="52" rx="6" ry="4" fill="#d8b56a" stroke="#a9853f" stroke-width="2"/><path d="M32 40V16m0 10c-8 0-10-7-10-10 7 0 10 5 10 10zm0 2c7 0 10-6 10-9-7 0-10 4-10 9z" fill="#3f9b52" stroke="#3f9b52" stroke-width="2"/><path d="M50 30l6 6M56 30l-3 3" stroke="#6b4a2a" stroke-width="3" stroke-linecap="round"/>'),
+ tree_water:SV('<ellipse cx="32" cy="56" rx="24" ry="5" fill="#6fb3e6"/><rect x="28" y="32" width="8" height="24" rx="3" fill="#7a5530"/><circle cx="32" cy="22" r="16" fill="#3f9b52"/><circle cx="22" cy="26" r="9" fill="#4caf5c"/><circle cx="42" cy="26" r="9" fill="#4caf5c"/><ellipse cx="40" cy="30" rx="3" ry="4" fill="#f2b33d"/>'),
+ soil_check:SV('<rect x="4" y="38" width="56" height="22" rx="3" fill="#9b6b3d"/><g fill="#7f5630"><circle cx="14" cy="48" r="2"/><circle cx="30" cy="54" r="2"/><circle cx="46" cy="46" r="2"/></g><path d="M32 6c-6 10-10 15-10 20a10 10 0 0 0 20 0c0-5-4-10-10-20z" fill="#5fb0f0"/><path d="M27 26l4 4 7-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>'),
+ cold_cover:SV('<rect x="4" y="50" width="56" height="10" rx="2" fill="#9b6b3d"/><path d="M8 50c0-24 48-24 48 0" fill="rgba(180,220,245,.55)" stroke="#7fb9e0" stroke-width="3"/><g stroke="#3f9b52" stroke-width="3" stroke-linecap="round"><path d="M18 50v-8M26 50v-10M34 50v-8M42 50v-10"/></g><path d="M52 8v14M45 15h14M47 10l10 10M57 10L47 20" stroke="#5fa6d8" stroke-width="2" stroke-linecap="round"/>'),
+ info:SV('<circle cx="32" cy="32" r="24" fill="#e9f2fb" stroke="#4d8fcf" stroke-width="3"/><circle cx="32" cy="20" r="3.5" fill="#4d8fcf"/><rect x="29" y="27" width="6" height="18" rx="3" fill="#4d8fcf"/>')};
+const ico=k=>`<span class="ico">${ICONS[k]||ICONS.info}</span>`;
+const hasImg=k=>k&&opts.images&&opts.images[k];
+const img=(k,cls)=>`<img class="${cls}" src="${opts.images[k]}" alt="">`;
+// one advice / tip card: picture (or the small drawing) + short bold title + the full sentence
+function card(a,used){const title=lang==="bn"?a.short_bn:a.short_en, full=lang==="bn"?a.bn:a.en;
+  const pic=hasImg(a.image)&&!used.has(a.image)?img(a.image,"photo"):ico(a.icon); if(a.image)used.add(a.image);
+  return `<li class="card2">${pic}<div class="txt">${title?`<b>${esc(title)}</b><span>${esc(full)}</span>`:esc(full)}</div></li>`}
+const CROP_IMG={boro:"crop_rice",aman:"crop_rice",aus:"crop_rice",wheat:"crop_wheat",potato:"crop_potato",mango:"crop_mango"};
+let opts,cur,lang="bn";
+const n=x=>lang==="bn"?bnD(x):x;
+const esc=s=>String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function splitOf(d){for(const s of ["live","test","val"]){const r=opts.splits[s];if(r&&d>=r.min&&d<=r.max)return s}return null}
+function allMin(){return Object.values(opts.splits).map(r=>r.min).sort()[0]}
+function allMax(){return Object.values(opts.splits).map(r=>r.max).sort().slice(-1)[0]}
+async function init(){
+  opts=await (await fetch("/api/options")).json();
+  fillDistricts();
+  $("district").value="Rajshahi"; $("date").min=allMin(); $("date").max=allMax(); $("date").value=allMax();
+  fillCrops();
+  document.querySelectorAll("#lang button").forEach(b=>b.onclick=()=>{lang=b.dataset.v;fillDistricts();fillCrops(true);paint();resetChat();if(cur){render();message(++seq)}});
+  $("district").onchange=load;$("crop").onchange=load;$("date").onchange=load;
+  $("latest").onclick=()=>{$("date").value=allMax();load()};
+  $("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+  $("listen").onclick=listen;$("player").onended=()=>{$("listen").textContent=T[lang].listen};
+  $("send").onclick=()=>ask($("q").value);$("q").onkeydown=e=>{if(e.key==="Enter")ask($("q").value)};
+  $("photo").onchange=e=>{const f=e.target.files[0];if(f)sendPhoto(f);e.target.value=""};
+  paint(); load();
+}
+function fillDistricts(){const v=$("district").value;$("district").innerHTML=opts.districts.map((d,i)=>`<option value="${d}">${lang==="bn"?opts.districts_bn[i]:d}</option>`).join("");if(v)$("district").value=v}
+function fillCrops(keep){const v=$("crop").value;$("crop").innerHTML=opts.crops.map(c=>`<option value="${c.key}">${lang==="bn"?c.bn:c.en}</option>`).join("");$("crop").value=keep&&v?v:"boro"}
+function step(k){const d=new Date($("date").value+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+k);let s=d.toISOString().slice(0,10);
+  if(!splitOf(s)){ // jump over gaps between periods
+    const ks=Object.values(opts.splits).flatMap(r=>[r.min,r.max]).sort(); s=k>0?(ks.find(x=>x>s)||allMax()):([...ks].reverse().find(x=>x<s)||allMin())}
+  $("date").value=s;load()}
+function paint(){const t=T[lang];document.querySelectorAll("#lang button").forEach(b=>b.classList.toggle("on",b.dataset.v===lang));
+  $("appname").textContent=t.app;$("appsub").textContent=t.sub;$("l_d").textContent=t.d;$("l_c").textContent=t.c;$("latest").textContent=t.latest;
+  $("h_todo").textContent=t.todo;$("h_msg").textContent=t.msg;$("s_more").textContent=t.more;$("h_why").textContent=t.why;$("h_stage").textContent=t.stage;
+  $("h_strip").textContent=t.strip;$("h_obs").textContent=t.obs;$("h_tips").textContent=t.tips;$("s_seemore").textContent=t.seemore;$("listen").textContent=t.listen;$("listen").style.display=opts.has_key?"":"none";$("h_chat").textContent=t.chat;
+  $("send").textContent=t.send;$("q").placeholder=t.ph;$("chatnote").textContent=opts.has_key?(opts.photo===false?t.chatnote_np:t.chatnote):t.nokey;
+  $("q").disabled=$("send").disabled=!opts.has_key;$("photo").disabled=!opts.has_key||opts.photo===false;
+  document.querySelector("label.cam").style.display=opts.photo===false?"none":"";
+  $("demonote").style.display=opts.online?"":"none";$("demonote").textContent=opts.online?t.demo:"";
+  $("chips").innerHTML=t.chips.map(c=>`<button ${opts.has_key?"":"disabled"}>${c}</button>`).join("");
+  $("chips").querySelectorAll("button").forEach(b=>b.onclick=()=>ask(b.textContent));document.documentElement.lang=lang}
+let seq=0;
+async function load(){
+  const my=++seq;
+  const date=$("date").value, split=splitOf(date);
+  if(!split){$("when").textContent="No forecast for this day.";return}
+  const q=new URLSearchParams({split,district:$("district").value,date,crop:$("crop").value});
+  const r=await (await fetch("/api/forecast?"+q)).json();
+  if(r.error){$("when").textContent=r.error;return}
+  if(my!==seq)return;                     // a newer request was started meanwhile
+  const ctx=[split,$("district").value,$("crop").value,date].join("|");
+  if(ctx!==chatCtx){chatCtx=ctx;resetChat()}
+  $("player").pause();$("listen").textContent=T[lang].listen;
+  cur=r;cur.split=split;render();message(my);
+}
+function tile(icon,name,lv,line,pic,grey){const c=lv<0||grey?"var(--dry)":COL[lv];
+  const top=hasImg(pic)?img(pic,"pic"):`<div class="ic">${icon}</div>`;
+  return `<div class="tile" style="--c:${c}">${top}<div class="k">${name}</div><div class="lv">${lv<0?T[lang].dry:LV[lang][lv]}</div><div class="d">${line}</div></div>`}
+function render(){
+  if(!cur)return;const f=cur.facts,h=f.hazards,t=T[lang],L=LV[lang];
+  $("kind").textContent=cur.split==="live"?"🟢 "+t.live:t.past;$("bndate").textContent="📅 "+niceDate($("date").value);
+  $("when").innerHTML=lang==="bn"?`<b>${esc(f.district_bn)} · ${esc(f.crop_bn)}</b><br>${t.fc}: ${esc(f.valid_bn)} · <span class="note">${t.data} ${esc(f.date_bn)} পর্যন্ত</span>`
+    :`<b>${esc(f.district)} · ${esc(f.crop_en)}</b><br>${t.fc} ${esc(f.valid_en)} · <span class="note">${t.data} ${esc(f.date)}</span>`;
+  const d=h.drought,x=h.heat,c=h.compound;
+  let dl=d.level<0?(lang==="bn"?"এ সময় বৃষ্টি কম হওয়া স্বাভাবিক":"little rain is normal now"):`${t.chance} ${n(d.chance_pct)}%`;
+  let xl=`${t.chance} ${n(x.chance_36_pct)}%`+(x.hottest_day_c?` · ${t.hot} ${n(x.hottest_day_c[0])}–${n(x.hottest_day_c[1])}°C`:"");
+  // compound = drought AND heatwave in the same week; say which one is missing when only one is present
+  const dOn=d.level>=1, hOn=x.level>=1, only=c.level<1&&(dOn!==hOn);
+  const why=c.level>=1?t.both:(only?(hOn?t.onlyheat:t.onlydry):"");
+  let cl=(c.level<0?"":`${t.chance} ${n(c.chance_pct)}%`)+(why?`<br><b>${why}</b>`:"");
+  // order: the compound (drought + heat together) first, then the two single hazards
+  $("tiles").innerHTML=tile("🔥",t.cp,c.level,cl,c.level<0?"dry_season":c.level>=1?"both_warning":"heat_normal",only)
+    +tile("💧",t.dr,d.level,dl,d.level<0?"dry_season":d.level>=1?"drought_warning":"drought_normal")
+    +tile("☀️",t.ht,x.level,xl,x.level>=1?"heat_warning":"heat_normal");
+  const cimg=hasImg(CROP_IMG[f.crop])?img(CROP_IMG[f.crop],""):"";
+  $("cropline").innerHTML=cimg+(f.in_season?`<span>🌾 <b>${esc(lang==="bn"?f.crop_bn:f.crop_en)}</b>: ${esc(lang==="bn"?f.stage_bn:f.stage_en)}`:`<span>🌾 ${esc(lang==="bn"?f.crop_bn:f.crop_en)}: ${t.notin}`)+"</span>";
+  const ch=f.crop_heat;
+  $("cropheat").innerHTML=ch&&ch.level>=1?`<div class="cropheat">⚠️ ${esc(lang==="bn"?ch.effect_bn:ch.effect_en)} (${lang==="bn"?`${n(ch.limit_c)}°C বা বেশি, সম্ভাবনা ${n(ch.chance_pct)}%`:`${ch.limit_c} °C or more, chance ${ch.chance_pct}%`})</div>`:"";
+  const adv=f.advice.slice(0,3);
+  $("h_todo").textContent=f.in_season?t.todo:t.todo_gen;
+  const used=new Set();
+  $("todo").innerHTML=adv.length?adv.map(a=>card(a,used)).join(""):`<li class="card2">${ico("info")}<div class="txt">${t.none}</div></li>`;
+  const tips=f.tips||[];$("tipsbox").style.display=tips.length?"":"none";
+  $("tips").innerHTML=tips.map(a=>card(a,used)).join("");
+  $("hedge").textContent=lang==="bn"?f.hedge_bn:f.hedge_en;
+  // details
+  $("why").innerHTML=explain(f);
+  const W=p=>(p-1)/52*100;let tl=`<div class="b"></div>`;
+  cur.calendar.forEach((s,i)=>{const parts=s.start_week<=s.end_week?[[s.start_week,s.end_week]]:[[s.start_week,52],[1,s.end_week]];
+    parts.forEach(([a,b])=>tl+=`<div class="s" title="${esc(s.stage_en)}" style="left:${W(a)}%;width:calc(${W(b+1)-W(a)}% - 2px);background:${STAGE_COL[i%9]}">${esc(lang==="bn"?s.stage_bn:s.stage_en)}</div>`)});
+  const wk=((cur.week-1-f.planting_shift_weeks)%52+52)%52+1;
+  tl+=`<div class="now" style="left:${W(wk)+1}%"><i>${lang==="bn"?"এখন":"now"}</i></div>`;MW.forEach((w,i)=>tl+=`<div class="m" style="left:${W(w)}%">${MN[i]}</div>`);
+  $("tl").innerHTML=tl;$("calnote").textContent=[f.calendar_source,f.calendar_extra,f.calendar_note].filter(Boolean).join(" · ");
+  let s="";for(const [k,lab] of [["drought",t.dr],["heat",t.ht],["compound",t.cp]]){s+=`<div>${lab}</div>`;for(let i=0;i<30-cur.strip.length;i++)s+="<div></div>";
+    cur.strip.forEach(r=>s+=`<div class="c" title="${r.date}" style="background:${r[k]<0?"var(--dry)":COL[r[k]]}"></div>`)}
+  $("strip").innerHTML=s;
+  const o=cur.observed;
+  $("obs").innerHTML=o.hottest_day_c===undefined?`<p class="note">${lang==="bn"?"এই ৭ দিন এখনও শেষ হয়নি / তথ্য আসেনি।":"These 7 days are not observed yet."}</p>`
+    :`<p>${lang==="bn"?"বৃষ্টি":"Rain"}: <b>${o.rain_next7_mm??"?"} ${t.mm}</b> · ${lang==="bn"?"সর্বোচ্চ তাপমাত্রা":"hottest day"}: <b>${o.hottest_day_c} °C</b> · ${t.dr}: <b>${o.drought_future?"✔":"✘"}</b> · ${t.ht}: <b>${["✘","36–39.9 °C","40 °C+"][o.heat_future]??"?"}</b> · ${t.cp}: <b>${o.compound_future?"✔":"✘"}</b></p>`;
+}
+async function message(my){
+  const t=T[lang], tpl=lang==="bn"?cur.template_bn:cur.template_en;
+  $("msg").textContent=tpl;                                       // template at once, Gemini version replaces it
+  if(!opts.has_key){$("msgnote").textContent="";return}
+  $("msgnote").textContent=t.wait;
+  try{
+    const r=await (await fetch("/api/llm",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({split:cur.split,district:$("district").value,date:$("date").value,crop:$("crop").value,lang,engine:"gemini"})})).json();
+    if(my!==seq)return;
+    if(r.final&&r.used==="llm"){$("msg").textContent=r.final;$("msgnote").textContent=t.checked}
+    else $("msgnote").textContent=r.reason?`${t.tplnote}${whyTag(r)}`:"";
+  }catch(e){if(my===seq)$("msgnote").textContent=""}
+}
+// "why this forecast": always shown. Drought = rain facts; heat = temperature range + heat-gate bars
+// (only the heat gate passed the faithfulness test, so only it is drawn as bars).
+function explain(f){const h=f.hazards,d=h.drought,x=h.heat,B=lang==="bn";let o="";
+  if(d.level<0) o+=`<p>💧 ${B?"শুষ্ক মৌসুম: এ সময় বৃষ্টি কম হওয়াই স্বাভাবিক, তাই খরা বিচার করা হয় না।":"Dry season: little rain is normal now, so drought is not judged."}</p>`;
+  else if(d.rain_needed_mm!==undefined){const e=d.rain_expected_mm, spi=d.spi_now;
+    const need=d.rain_needed_mm===0?(B?"সাম্প্রতিক বৃষ্টিই যথেষ্ট — এই সপ্তাহে খরা এড়াতে আর বৃষ্টি লাগবে না":"recent rain is enough — no more rain is needed this week to stay out of drought")
+      :(B?`খরা এড়াতে এই সপ্তাহে অন্তত ${n(d.rain_needed_mm)} মিমি বৃষ্টি দরকার`:`at least ${d.rain_needed_mm} mm of rain is needed this week to stay out of drought`);
+    const exp=e?(B?`; পূর্বাভাসে সম্ভাব্য বৃষ্টি ${n(e[0])}–${n(e[1])} মিমি`:`; the forecast expects ${e[0]}–${e[1]} mm`):"";
+    const past=spi===undefined?"":(spi<=-1?(B?`। গত ৩০ দিন খুব শুষ্ক ছিল (SPI ${n(spi)})`:`. The last 30 days were very dry (SPI ${spi})`)
+      :spi<0?(B?`। গত ৩০ দিন স্বাভাবিকের চেয়ে কিছুটা শুষ্ক (SPI ${n(spi)})`:`. The last 30 days were a bit drier than normal (SPI ${spi})`)
+      :(B?`। গত ৩০ দিনে স্বাভাবিক বা বেশি বৃষ্টি হয়েছে (SPI ${n(spi)})`:`. The last 30 days had normal or more rain (SPI ${spi})`));
+    o+=`<p>💧 <b>${T[lang].dr}:</b> ${need}${exp}${past}।</p>`.replace(/।<\/p>$/,B?"।</p>":".</p>").replace(/\.।<\/p>$/,".</p>")}
+  if(x.hottest_day_c) o+=`<p>☀️ <b>${T[lang].ht}:</b> ${B?`আগামী ৭ দিনের সবচেয়ে গরম দিন ${n(x.hottest_day_c[0])}–${n(x.hottest_day_c[1])}°C হতে পারে; ৩৬°C বা বেশি হওয়ার সম্ভাবনা ${n(x.chance_36_pct)}%।`
+      :`the hottest day of the next 7 days is expected at ${x.hottest_day_c[0]}–${x.hottest_day_c[1]} °C; chance of 36 °C or more: ${x.chance_36_pct}%.`}</p>`;
+  const g=f.gates&&f.gates.heat;
+  if(g){const names=B?{met:"সাম্প্রতিক আবহাওয়া",veg:"স্যাটেলাইট: ফসল ও মাটি",eng:"তাপ ও খরা সূচক"}:{met:"Recent weather",veg:"Satellite: crop and land",eng:"Heat and drought indices"};
+    const colr={met:"#4A7DB0",veg:"#5F9E6E",eng:"#C9953A"};
+    o+=`<p style="margin:10px 0 4px"><b>${B?"তাপের পূর্বাভাসে মডেল কোন তথ্যে কতটা গুরুত্ব দিয়েছে":"What the heat forecast relied on"}</b></p>`;
+    for(const k of ["met","veg","eng"]) o+=`<div style="display:flex;align-items:center;gap:8px;margin:3px 0"><span style="width:170px;font-size:14px">${names[k]}</span>
+      <span style="flex:1;background:#eef1ea;border-radius:6px;height:16px"><span style="display:block;height:16px;border-radius:6px;width:${g[k]}%;background:${colr[k]}"></span></span><b style="width:44px;text-align:right">${n(g[k])}%</b></div>`;
+    o+=`<p class="note">${B?"এগুলো মডেলের নিজের ‘গেট’ ওজন (৩০ দিনের গড়)। তাপের ক্ষেত্রে আমরা যাচাই করেছি যে এই ব্যাখ্যা মডেলের আসল কারণের সাথে মেলে; বৃষ্টির ক্ষেত্রে তা মেলেনি, তাই খরার ব্যাখ্যা বৃষ্টির হিসাব দিয়ে দেখানো হয়েছে।"
+      :"These are the model's own fusion-gate weights (mean over the 30 input days). For heat we tested that this explanation is faithful; for rain it was not, so drought is explained with rainfall facts instead."}</p>`}
+  return o||`<p class="note">—</p>`}
+async function listen(){const t=T[lang],pl=$("player"),bt=$("listen");
+  if(!pl.paused){pl.pause();pl.currentTime=0;bt.textContent=t.listen;return}
+  if(!cur||bt.classList.contains("busy"))return;
+  bt.classList.add("busy");bt.textContent=t.making;$("listennote").textContent="";
+  try{const r=await fetch("/api/speak",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({split:cur.split,district:$("district").value,date:$("date").value,crop:$("crop").value,lang})});
+    if(!r.ok){const e=await r.json();bt.textContent=t.listen;alertBox(e.error);return}
+    pl.src=URL.createObjectURL(await r.blob());await pl.play();bt.textContent=t.stop}
+  catch(e){bt.textContent=t.listen}finally{bt.classList.remove("busy")}}
+function alertBox(msg){$("listennote").textContent="🔊 "+msg}
+let chatCtx="",history=[],busy=false;
+function resetChat(){history=[];$("log").innerHTML=""}
+function bubble(cls,html){const d=document.createElement("div");d.className="bub "+cls;d.innerHTML=html;$("log").appendChild(d);$("log").scrollTop=1e6;return d}
+async function post(body){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),75000);   // never wait forever
+  try{return await (await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},signal:ac.signal,
+    body:JSON.stringify({split:cur.split,district:$("district").value,date:$("date").value,crop:$("crop").value,lang,...body})})).json()}
+  catch(e){if(e.name==="AbortError")return{used:"safe",final:T[lang].tooslow,reason:"slow"};throw e}
+  finally{clearTimeout(tm)}}
+function whyTag(r){const w=r.reason&&T[lang].why_[r.reason];return w?` · ${w}`:""}
+function answer(wait,r){const t=T[lang];
+  if(r.error&&!r.model&&!r.final){wait.innerHTML=esc(r.error);return}
+  wait.innerHTML=esc(r.final||t.nokey)+(r.used==="safe"?`<span class="tag">${t.safe}${whyTag(r)}</span>`:"");
+  history.push({role:"assistant",text:r.final||""})}
+async function ask(q){q=(q||"").trim();if(!q||busy||!cur)return;busy=true;$("q").value="";
+  bubble("me",esc(q));const wait=bubble("ai",`<i>${T[lang].typing}</i>`);
+  try{const r=await post({question:q,history});history.push({role:"user",text:q});answer(wait,r)}
+  catch(e){wait.textContent="Error: "+e}finally{busy=false}}
+function shrink(file){return new Promise((ok,bad)=>{const img=new Image();img.onload=()=>{const m=1024,k=Math.min(1,m/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  ok(c.toDataURL("image/jpeg",0.85))};img.onerror=bad;img.src=URL.createObjectURL(file)})}
+async function sendPhoto(file){if(busy||!cur)return;busy=true;
+  try{const data=await shrink(file);const q=$("q").value.trim()||T[lang].photoq;$("q").value="";
+    bubble("me",`<img src="${data}">${esc(q)}`);const wait=bubble("ai",`<i>${T[lang].typing}</i>`);
+    const r=await post({question:q,image:data});answer(wait,r)}
+  catch(e){bubble("ai","Error: "+e)}finally{busy=false}}
+init();
+</script>
+</body>
+</html>
